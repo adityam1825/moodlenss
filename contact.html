@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | MoodLens</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #d69aee, #b696ce, #a383ca);
+      background-attachment: fixed;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      text-align: center;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 3rem;
+      box-shadow: 0 2px 10px rgba(224, 69, 69, 0.3);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #f8f8f8;
+      margin-left: 1.5rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    nav a:hover { color: #ffd6ff; }
+
+    .contact-card {
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(18px);
+      border-radius: 20px;
+      padding: 3rem;
+      margin-top: 8rem;
+      text-align: center;
+      width: 400px;
+      box-shadow: 0 4px 30px rgba(186, 116, 116, 0.4);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .contact-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    .contact-info {
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      color: #f8f8f8;
+      line-height: 1.6;
+    }
+
+    .contact-info a {
+      color: #b50dec;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .contact-info a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .linkedin-section {
+      margin-top: 2rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: #f8f8f8;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>MOODLENS</h1>
+    <nav>
+     
+      <a href="index.html">Dashboard</a>
+      <a href="contact.html" style="color:#ffd6ff;">Contact</a>
+    </nav>
+  </header>
+
+  <div class="contact-card">
+    <h2>💌 Contact the Creator</h2>
+    <div class="contact-info">
+      <strong>Name:</strong> Vaishnavi S Jadhav <br>
+      <strong>Email:</strong> <a href="mailto:vaishnavisj063@gmail.com">vaishnavisj063@gmail.com</a>
+    </div>
+
+    <div class="linkedin-section">
+      <strong>Connect on LinkedIn:</strong><br><br>
+      <div class="badge-base LI-profile-badge" 
+        data-locale="en_US" 
+        data-size="medium" 
+        data-theme="dark" 
+        data-type="VERTICAL" 
+        data-vanity="vaishnavi-s-j" 
+        data-version="v1">
+        <a class="badge-base__link LI-simple-link" href="https://www.linkedin.com/in/vaishnavi-s-j-136a3b347/">Vaishnavi S Jadhav</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>💫Creator of MoodLens | © 2025 Vaishnavi S Jadhav 💫 </footer>
+
+  <script src="https://platform.linkedin.com/badges/js/profile.js" async defer></script>
+
+</body>
+</html>

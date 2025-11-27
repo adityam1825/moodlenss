@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodLens | Explore Places</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(120deg, #d4fc79, #96e6a1);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: 0;
+    min-height: 100vh;
+    transition: background 0.8s ease;
+  }
+
+  h1 {
+    margin-top: 2rem;
+    font-size: 2rem;
+    letter-spacing: 1px;
+  }
+
+  .moods {
+    display: flex;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .mood-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+  }
+
+  .mood-btn:hover, .mood-btn.active {
+    background: rgba(255,255,255,0.35);
+    transform: scale(1.05);
+  }
+
+  .places {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.2rem;
+    width: 80%;
+    max-width: 900px;
+    margin-bottom: 2rem;
+  }
+
+  .place-card {
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(255,255,255,0.15);
+    transition: all 0.3s ease;
+  }
+
+  .place-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255,255,255,0.25);
+  }
+
+  .place-card h3 {
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+  }
+
+  .place-card p {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+  }
+
+  .maps-link {
+    text-decoration: none;
+    background: rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+  }
+
+  .maps-link:hover {
+    background: #fff;
+    color: #333;
+  }
+</style>
+</head>
+<body>
+
+<h1>📍 Explore Places by Mood</h1>
+
+<div class="moods">
+  <button class="mood-btn" data-mood="happy">😊 Happy</button>
+  <button class="mood-btn" data-mood="sad">😢 Sad</button>
+  <button class="mood-btn" data-mood="relaxed">😌 Relaxed</button>
+  <button class="mood-btn" data-mood="angry">😠 Angry</button>
+  <button class="mood-btn" data-mood="excited">🤩 Excited</button>
+</div>
+
+<div class="places" id="placesContainer">
+  <p style="opacity:0.8;">Select a mood to explore places that match your vibe 🌿</p>
+</div>
+
+<script>
+  const placesData = {
+    happy: {
+      color: "linear-gradient(120deg, #f6d365, #fda085)",
+      list: [
+        { name: "Amusement Park", desc: "Fun rides & laughter everywhere 🎡", link: "https://www.google.com/maps/search/amusement+park+near+me" },
+        { name: "Café with Music", desc: "Sip coffee & enjoy your favorite tunes ☕🎶", link: "https://www.google.com/maps/search/music+cafe+near+me" },
+        { name: "Beach", desc: "Feel the breeze & sunshine 🌊", link: "https://www.google.com/maps/search/beach+near+me" }
+      ]
+    },
+    sad: {
+      color: "linear-gradient(120deg, #89f7fe, #66a6ff)",
+      list: [
+        { name: "Art Gallery", desc: "Find calm in creativity 🎨", link: "https://www.google.com/maps/search/art+gallery+near+me" },
+        { name: "Peaceful Lake", desc: "Sit quietly, reflect & breathe 🌅", link: "https://www.google.com/maps/search/lake+near+me" },
+        { name: "Book Café", desc: "A warm drink & a good story 📖☕", link: "https://www.google.com/maps/search/book+cafe+near+me" }
+      ]
+    },
+    relaxed: {
+      color: "linear-gradient(120deg, #56ab2f, #a8e063)",
+      list: [
+        { name: "Yoga Studio", desc: "Find peace within 🧘‍♀", link: "https://www.google.com/maps/search/yoga+studio+near+me" },
+        { name: "Park", desc: "Green, quiet & refreshing 🌿", link: "https://www.google.com/maps/search/park+near+me" },
+        { name: "Spa", desc: "Rejuvenate your body & mind 💆‍♀", link: "https://www.google.com/maps/search/spa+near+me" }
+      ]
+    },
+    angry: {
+      color: "linear-gradient(120deg, #ff4b2b, #ff416c)",
+      list: [
+        { name: "Gym", desc: "Let the anger out with energy 🏋", link: "https://www.google.com/maps/search/gym+near+me" },
+        { name: "Running Track", desc: "Run & release tension 🏃‍♀", link: "https://www.google.com/maps/search/running+track+near+me" },
+        { name: "Kickboxing Club", desc: "Channel your mood 💥", link: "https://www.google.com/maps/search/kickboxing+near+me" }
+      ]
+    },
+    excited: {
+      color: "linear-gradient(120deg, #f7971e, #ffd200)",
+      list: [
+        { name: "Concert", desc: "Live the rhythm of your mood 🎤", link: "https://www.google.com/maps/search/concert+venue+near+me" },
+        { name: "Mall", desc: "Shop & shine ✨🛍", link: "https://www.google.com/maps/search/mall+near+me" },
+        { name: "Adventure Park", desc: "Thrills & excitement 🎢", link: "https://www.google.com/maps/search/adventure+park+near+me" }
+      ]
+    }
+  };
+
+  const buttons = document.querySelectorAll('.mood-btn');
+  const container = document.getElementById('placesContainer');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const mood = placesData[btn.dataset.mood];
+      document.body.style.background = mood.color;
+
+      container.innerHTML = "";
+      mood.list.forEach(place => {
+        const card = document.createElement("div");
+        card.classList.add("place-card");
+        card.innerHTML = `
+          <h3>${place.name}</h3>
+          <p>${place.desc}</p>
+          <a href="${place.link}" target="_blank" class="maps-link">Open in Google Maps</a>
+        `;
+        container.appendChild(card);
+      });
+    });
+  });
+</script>
+<!-- Back to Dashboard Button -->
+<a href="index.html" 
+   style="
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1000;
+      text-decoration: none;
+      color: white;
+      background: linear-gradient(90deg, #ff9ecb, #ff7eb3);
+      padding: 0.6rem 1.2rem;
+      border-radius: 12px;
+      font-weight: 500;
+      box-shadow: 0 0 10px rgba(255,255,255,0.3);
+      transition: all 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+   "
+   onmouseover="this.style.transform='scale(1.05)'"
+   onmouseout="this.style.transform='scale(1)'">
+   ⬅ Back to Dashboard
+</a>
+<script type="module">
+  import { auth } from "./firebase.js";
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  // ✅ Redirect user to login if not signed in
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      window.location.href = "login.html";
+    }
+  });
+
+  // ✅ Optional logout button support
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+  }
+</script>
+
+</body>
+</html>

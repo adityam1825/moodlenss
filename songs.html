@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MoodMate Songs 🎵</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #ffdee9, #b5fffc);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 20px;
+    color: #ff1493;
+    text-shadow: 1px 1px 2px white;
+  }
+
+  select, button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 10px;
+    margin: 5px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  select {
+    background: #fff0f5;
+  }
+
+  button {
+    background: #ff69b4;
+    color: white;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #ff1493;
+  }
+
+  iframe {
+    margin-top: 25px;
+    width: 320px;
+    height: 420px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+  }
+
+  .top-btn {
+    align-self: flex-start;
+    margin-bottom: 10px;
+    background: #ff1493;
+  }
+
+  .bottom-btn {
+    margin-top: 20px;
+    background: #32cd32;
+  }
+</style>
+</head>
+<body>
+  <button class="top-btn" onclick="goHome()">🏠 Go to Dashboard</button>
+
+  <h1>🎶 MoodMate Song Recommendations 🎶</h1>
+
+  <label for="mood">Select your mood:</label>
+  <select id="mood">
+    <option value="happy">😊 Happy</option>
+    <option value="sad">😢 Sad</option>
+    <option value="chill">😌 Chill</option>
+    <option value="romantic">💖 Romantic</option>
+    <option value="energetic">⚡ Energetic</option>
+  </select>
+
+  <label for="language">Select language:</label>
+  <select id="language">
+    <option value="english">English</option>
+    <option value="hindi">Hindi</option>
+    <option value="tamil">Tamil</option>
+    <option value="telugu">Telugu</option>
+    <option value="kannada">Kannada</option>
+    <option value="malayalam">Malayalam</option>
+  </select>
+
+  <button onclick="showPlaylist()">Show Playlist 🎧</button>
+
+  <iframe id="spotifyPlayer" src="" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+
+  <button id="openSpotify" class="bottom-btn" style="display:none;">🎧 Open in Spotify</button>
+
+<script>
+const playlists = {
+  happy: {
+    english: "https://open.spotify.com/playlist/0jrlHA5UmxRxJjoykf7qRY",
+    hindi: "https://open.spotify.com/playlist/37i9dQZF1DWTwbZHrJRIgD",
+    tamil: "https://open.spotify.com/playlist/37i9dQZF1DX2x1COalpsUi",
+    telugu: "https://open.spotify.com/playlist/4jW37umAGFKr2oQRAk5pAe",
+    kannada: "https://open.spotify.com/playlist/5TvOfluLFudXPAzrc5f0UP",
+    malayalam: "https://open.spotify.com/playlist/37i9dQZF1DWVBB5D9kpEQ9"
+  },
+  sad: {
+    english: "https://open.spotify.com/playlist/25ZzkJkOuYir9kHr2CqwPQ",
+    hindi: "https://open.spotify.com/playlist/189Sow1xr7R94oSKs4kISc",
+    tamil: "https://open.spotify.com/playlist/0AyOLKzLZZmlliok7bu1mp",
+    telugu: "https://open.spotify.com/playlist/4gyertnXGs2sSeUWOAKUP2",
+    kannada: "https://open.spotify.com/playlist/6iC16MXtWgBysN3Ae6S5c7",
+    malayalam: "https://open.spotify.com/playlist/05975N5TZBOmYsHFnqxXWZ"
+  },
+  chill: {
+    english: "https://open.spotify.com/playlist/4E6aGvjFv9vQfe6MOml2KQ",
+    hindi: "hhttps://open.spotify.com/playlist/6hQSibEcPYWfiQ3pTxfXCK",
+    tamil: "https://open.spotify.com/playlist/6hQSibEcPYWfiQ3pTxfXCK",
+    telugu: "https://open.spotify.com/playlist/0mKX1LScAfgWBl618Eevmu",
+    kannada: "https://open.spotify.com/playlist/52MUOSqvcBDzhNCbYCWF2q",
+    malayalam: "https://open.spotify.com/playlist/37i9dQZF1DWWNKU278VyNu"
+  },
+  romantic: {
+    english: "https://open.spotify.com/playlist/4PStu9I5zd2QlzQsjL0mk4",
+    hindi: "https://open.spotify.com/playlist/0zc6Hq9OIAengtGG6a3lfs",
+    tamil: "https://open.spotify.com/playlist/4BLooK2ZFzTzog9c5lNkmC",
+    telugu: "https://open.spotify.com/playlist/10qiF2gNmm3Mb9BBkbBAay",
+    kannada: "https://open.spotify.com/playlist/1e0UsAiG6FoTmkMvV7TF14",
+    malayalam: "https://open.spotify.com/playlist/4t2gX3OWkkdy8vHiVrRXq7"
+  },
+  energetic: {
+    english: "https://open.spotify.com/playlist/3WYmyXrEqRL1UnV3ep13ie",
+    hindi: "https://open.spotify.com/playlist/3mSm688yR6UeaAJNf93Ydr",
+    tamil: "https://open.spotify.com/playlist/3yaM8CzbmTlX7PvxtEjQ4c",
+    telugu: "https://open.spotify.com/playlist/5AjguFfQcwckxklPO4XvT5",
+    kannada: "https://open.spotify.com/playlist/7fo10aMtYbFiMOPVtbPAQU",
+    malayalam: "https://open.spotify.com/playlist/29QUNIik2sBwLY0nYxrRli"
+  }
+};
+
+function showPlaylist() {
+  const mood = document.getElementById("mood").value;
+  const lang = document.getElementById("language").value;
+  const link = playlists[mood][lang];
+  document.getElementById("spotifyPlayer").src = link.replace("playlist/", "embed/playlist/");
+  const openBtn = document.getElementById("openSpotify");
+  openBtn.style.display = "block";
+  openBtn.onclick = () => window.open(link, "_blank");
+}
+
+function goHome() {
+  window.location.href = "index.html"; // change if your dashboard page name differs
+}
+</script>
+
+</body>
+</html>

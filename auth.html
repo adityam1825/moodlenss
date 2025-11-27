@@ -1,0 +1,17 @@
+// ✅ Firebase Setup for MoodLens
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAKjeuAB_MRtmz6zzH8wzqH-31inczexGs",
+  authDomain: "moodlens-119f3.firebaseapp.com",
+  projectId: "moodlens-119f3",
+  storageBucket: "moodlens-119f3.appspot.com",
+  messagingSenderId: "632983267165",
+  appId: "1:632983267165:web:c4e863ad937972e74b2ab4",
+  measurementId: "G-MN8Q763JCQ"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+export const auth = getAuth(app);

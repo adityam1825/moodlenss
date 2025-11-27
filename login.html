@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | MoodLens</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #d25ad2, #6ec6e0);
+      color: white;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .login-box {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 3rem 3.5rem;
+      box-shadow: 0 0 40px rgba(255,255,255,0.2);
+      text-align: center;
+      width: 340px;
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-group {
+      position: relative;
+      width: 100%;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.9rem;
+      padding-right: 45px; 
+      margin: 0.6rem 0;
+      border: none;
+      border-radius: 10px;
+      outline: none;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 1rem;
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.8);
+    }
+
+    /* WHITE EYE ICON */
+    .eye-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 20px;
+      color: white;
+      opacity: 0.9;
+      transition: 0.2s;
+    }
+    .eye-icon:hover {
+      opacity: 1;
+    }
+
+    button {
+      width: 100%;
+      background: linear-gradient(90deg, #ff9ecb, #ff7eb3);
+      border: none;
+      padding: 0.9rem;
+      border-radius: 10px;
+      font-weight: 600;
+      color: #4a004a;
+      margin-top: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #ffd1f0, #ffb4d4);
+    }
+
+    a {
+      display: block;
+      margin-top: 1rem;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    a:hover {
+      color: #ffb3d9;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-box">
+    <h2>Welcome to MoodLens</h2>
+    <form id="loginForm">
+
+      <input id="email" type="email" placeholder="Email" required>
+
+      <!-- PASSWORD + EYE -->
+      <div class="input-group">
+        <input id="password" type="password" placeholder="Password" required>
+        <span class="eye-icon" onclick="togglePassword()">  👁︎ </span>
+      </div>
+
+      <button type="submit">Login</button>
+
+      <a href="#" id="forgotPassword">Forgot Password?</a>
+      <a href="regester.html">Don’t have an account? Sign up</a>
+    </form>
+  </div>
+
+  <script type="module">
+    import { auth } from "./firebase.js";
+    import { 
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail
+    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const loginForm = document.getElementById("loginForm");
+    const forgotPassword = document.getElementById("forgotPassword");
+
+    // Login Function
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        alert("✅ Login successful!");
+        window.location.href = "profile.html";
+      } catch (error) {
+        alert("❌ " + error.message);
+      }
+    });
+
+    // Forgot Password Function
+    forgotPassword.addEventListener("click", async () => {
+      const email = prompt("📩 Enter your registered email to reset password:");
+
+      if (!email) {
+        alert("❌ Please enter a valid email.");
+        return;
+      }
+
+      try {
+        await sendPasswordResetEmail(auth, email);
+        alert("✨ Password reset link sent to your email!");
+      } catch (error) {
+        alert("❌ " + error.message);
+      }
+    });
+  </script>
+
+  <script>
+    function togglePassword() {
+      const field = document.getElementById("password");
+      field.type = field.type === "password" ? "text" : "password";
+    }
+  </script>
+
+</body>
+</html>

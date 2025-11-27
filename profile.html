@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set Up Profile | MoodLens</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #d25ad2, #6ec6e0);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      transition: all 0.5s ease;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 3rem;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 2px 10px rgba(255,255,255,0.1);
+    }
+
+    header h1 { margin: 0; font-size: 1.8rem; font-weight: 600; }
+
+    nav a {
+      text-decoration: none;
+      color: white;
+      margin-left: 2rem;
+      transition: color 0.3s;
+    }
+
+    nav a:hover { color: #ffe6ff; }
+
+    .profile-card {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 2rem 3rem;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(255,255,255,0.3);
+      margin-top: 8rem;
+      width: 340px;
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-card img {
+      width: 110px; height: 110px;
+      border-radius: 50%; object-fit: cover;
+      margin-bottom: 1rem;
+      border: 3px solid rgba(255,255,255,0.6);
+      cursor: pointer; transition: transform 0.3s;
+    }
+
+    .profile-card img:hover { transform: scale(1.05); }
+
+    input[type="text"] {
+      width: 85%; padding: 0.7rem; border: none;
+      border-radius: 10px; text-align: center;
+      font-size: 1rem; margin-bottom: 1rem; outline: none;
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(90deg, #ff9ecb, #ff7eb3);
+      color: #4a004a; text-decoration: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600; transition: 0.3s;
+      cursor: pointer; border: none;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .btn:hover { background: linear-gradient(90deg, #ffd1f0, #ffb4d4); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>MOODLENS</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="logout.html" id="logout">Logout</a>
+    </nav>
+  </header>
+
+  <div class="profile-card" id="profileCard">
+    <img id="profile-img" src="https://i.pinimg.com/736x/fe/69/25/fe6925e3e6c1a5b3d6c6f11f7b38391d.jpg" alt="User Image">
+    <input type="file" id="upload-img" accept="image/*" style="display:none;">
+
+    <div id="setup-section">
+      <input type="text" id="name-input" placeholder="Enter your name">
+      <input type="text" id="bio-input" placeholder="Write something about you">
+      <button id="save-btn" class="btn">Save Profile</button>
+    </div>
+
+    <div id="profile-display" style="display:none;">
+      <h2 id="profile-name"></h2>
+      <p id="profile-bio"></p>
+      <button id="edit-btn" class="btn">Edit Profile</button><br><br>
+      <a href="index.html" class="btn">Continue</a>
+    </div>
+  </div>
+
+  <script type="module">
+    // Import Firebase SDKs
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Your Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyActPmpsnj7hLpHimdBzUquMD4ekG-kNTA",
+      authDomain: "moodmate-cf450.firebaseapp.com",
+      projectId: "moodmate-cf450",
+      storageBucket: "moodmate-cf450.appspot.com",
+      messagingSenderId: "850404269806",
+      appId: "1:850404269806:web:11ab4d09c58ad7cf4b9dff"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Elements
+    const setupSection = document.getElementById('setup-section');
+    const profileDisplay = document.getElementById('profile-display');
+    const saveBtn = document.getElementById('save-btn');
+    const editBtn = document.getElementById('edit-btn');
+    const nameInput = document.getElementById('name-input');
+    const bioInput = document.getElementById('bio-input');
+    const profileName = document.getElementById('profile-name');
+    const profileBio = document.getElementById('profile-bio');
+    const profileImg = document.getElementById('profile-img');
+    const uploadImg = document.getElementById('upload-img');
+    const logoutBtn = document.getElementById('logout');
+
+    let currentUser = null;
+    let uploadedImg = null;
+
+    // Check user state
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        const docRef = doc(db, "profiles", user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const data = docSnap.data();
+          showProfile(data.name, data.bio, data.img);
+        }
+      } else {
+        window.location.href = "login.html";
+      }
+    });
+
+    // Save profile
+    saveBtn.addEventListener('click', async () => {
+      const name = nameInput.value.trim();
+      const bio = bioInput.value.trim();
+      if (!name || !bio) {
+        alert("Please fill in both name and bio!");
+        return;
+      }
+      await setDoc(doc(db, "profiles", currentUser.uid), {
+        name: name,
+        bio: bio,
+        img: uploadedImg || profileImg.src
+      });
+      showProfile(name, bio, uploadedImg || profileImg.src);
+    });
+
+    // Edit profile
+    editBtn.addEventListener('click', () => {
+      setupSection.style.display = 'block';
+      profileDisplay.style.display = 'none';
+    });
+
+    // Upload image
+    profileImg.addEventListener('click', () => uploadImg.click());
+    uploadImg.addEventListener('change', () => {
+      const file = uploadImg.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          uploadedImg = reader.result;
+          profileImg.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+
+    function showProfile(name, bio, img) {
+      setupSection.style.display = 'none';
+      profileDisplay.style.display = 'block';
+      profileName.textContent = name;
+      profileBio.textContent = bio;
+      if (img) profileImg.src = img;
+    }
+  </script>
+</body>
+</html>

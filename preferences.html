@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preferences | MoodLens</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #d25ad2, #6ec6e0);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .box {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 3rem;
+      width: 400px;
+      box-shadow: 0 0 40px rgba(255,255,255,0.2);
+      text-align: center;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.8rem;
+    }
+
+    label {
+      display: block;
+      margin: 1rem 0 0.5rem;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.8rem;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 1rem;
+    }
+
+    input::placeholder {
+      color: rgba(255,255,255,0.85);
+    }
+
+    option {
+      color: #333;
+    }
+
+    .language-container {
+      position: relative;
+    }
+
+    .language-list {
+      max-height: 120px;
+      overflow-y: auto;
+      background: rgba(255,255,255,0.15);
+      border-radius: 10px;
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    .language-item {
+      padding: 0.6rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .language-item:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    button {
+      margin-top: 1.5rem;
+      width: 100%;
+      background: linear-gradient(90deg, #ff9ecb, #ff7eb3);
+      border: none;
+      padding: 0.9rem;
+      border-radius: 10px;
+      font-weight: 600;
+      color: #4a004a;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(90deg, #ffd1f0, #ffb4d4);
+    }
+
+    .skip {
+      margin-top: 1rem;
+      display: block;
+      color: rgba(255,255,255,0.85);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: color 0.3s;
+    }
+
+    .skip:hover {
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Your Preferences</h2>
+    <form action="mood.html">
+      <label>Preferred Language</label>
+      <div class="language-container">
+        <input type="text" id="languageSearch" placeholder="Search or select language...">
+        <div class="language-list" id="languageList">
+          <div class="language-item">English</div>
+          <div class="language-item">हिंदी (Hindi)</div>
+          <div class="language-item">मराठी (Marathi)</div>
+          <div class="language-item">தமிழ் (Tamil)</div>
+          <div class="language-item">తెలుగు (Telugu)</div>
+          <div class="language-item">ಕನ್ನಡ (Kannada)</div>
+          <div class="language-item">മലയാളം (Malayalam)</div>
+          <div class="language-item">বাংলা (Bengali)</div>
+          <div class="language-item">ગુજરાતી (Gujarati)</div>
+          <div class="language-item">ਪੰਜਾਬੀ (Punjabi)</div>
+        </div>
+      </div>
+
+      <label>Favourite Singer</label>
+      <input type="text" placeholder="Type or select... (Arijit Singh, Shreya Ghoshal, Sid Sriram, etc.)">
+
+      <label>Favourite Place</label>
+      <input type="text" placeholder="Type your calm or happy place...">
+
+      <button type="submit">Save & Continue</button>
+    </form>
+
+    <a href="mood.html" class="skip">Skip for now →</a>
+  </div>
+
+  <script>
+    const searchInput = document.getElementById('languageSearch');
+    const languageList = document.getElementById('languageList');
+    const items = document.querySelectorAll('.language-item');
+
+    // show list when focused
+    searchInput.addEventListener('focus', () => {
+      languageList.style.display = 'block';
+    });
+
+    // hide when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.language-container')) {
+        languageList.style.display = 'none';
+      }
+    });
+
+    // select language
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        searchInput.value = item.textContent;
+        languageList.style.display = 'none';
+      });
+    });
+
+    // filter languages
+    searchInput.addEventListener('input', () => {
+      const filter = searchInput.value.toLowerCase();
+      items.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(filter) ? 'block' : 'none';
+      });
+    });
+  </script>
+  <!-- Back to Dashboard Button -->
+<a href="index.html" 
+   style="
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1000;
+      text-decoration: none;
+      color: white;
+      background: linear-gradient(90deg, #ff9ecb, #ff7eb3);
+      padding: 0.6rem 1.2rem;
+      border-radius: 12px;
+      font-weight: 500;
+      box-shadow: 0 0 10px rgba(255,255,255,0.3);
+      transition: all 0.3s ease;
+      font-family: 'Poppins', sans-serif;
+   "
+   onmouseover="this.style.transform='scale(1.05)'"
+   onmouseout="this.style.transform='scale(1)'">
+   ⬅ Back to Dashboard
+</a>
+<script type="module">
+  import { auth } from "./firebase.js";
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  // ✅ Redirect user to login if not signed in
+  onAuthStateChanged(auth, (user) => {
+    if (!user) {
+      window.location.href = "login.html";
+    }
+  });
+
+  // ✅ Optional logout button support
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "login.html";
+    });
+  }
+</script>
+
+<script type="module" src="firebase.js"></script>
+</body>
+</html>

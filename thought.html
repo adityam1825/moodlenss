@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CalmSpace — For Overthinkers 🌙</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:linear-gradient(180deg,#f5f7ff,#eef6f8);
+    --accent:#7c5cff;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box;font-family:'Poppins',system-ui,Segoe UI,Roboto;}
+  html,body{
+    height:100%;
+    margin:0;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+  }
+  /* 🌙 Dashboard button outside the box */
+  .dash-btn{
+    background:var(--accent);
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:10px 20px;
+    font-weight:600;
+    cursor:pointer;
+    margin-bottom:14px;
+    box-shadow:0 4px 12px rgba(124,92,255,0.2);
+    transition:background 0.3s ease, transform 0.2s ease;
+  }
+  .dash-btn:hover{
+    background:#6a4aff;
+    transform:translateY(-1px);
+  }
+
+  .wrap{
+    width:100%;
+    max-width:400px;
+    background:white;
+    border-radius:14px;
+    box-shadow:0 12px 30px rgba(16,24,40,0.08);
+    overflow:hidden;
+  }
+  header{
+    text-align:center;
+    padding:20px 12px;
+    background:linear-gradient(90deg,#dbeafe,#ede9fe);
+    color:#2b2640;
+    font-size:20px;
+    font-weight:600;
+    letter-spacing:0.5px;
+    border-bottom:1px solid #e5e7eb;
+  }
+  .top{
+    padding:18px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  textarea{
+    flex:1;
+    height:140px;
+    border-radius:10px;
+    border:1px solid #eee;
+    padding:12px;
+    font-size:16px;
+    resize:none;
+  }
+  .controls{display:flex;gap:8px;flex-direction:column;}
+  button{
+    padding:10px 14px;
+    border-radius:10px;
+    border:none;
+    background:var(--accent);
+    color:white;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .stage{
+    height:420px;
+    background:linear-gradient(180deg,#fff,#f1f7ff);
+    position:relative;
+    overflow:hidden;
+    border-top:1px solid #f0f4ff;
+    transition:background 0.8s ease;
+  }
+  .word{
+    position:absolute;
+    font-size:18px;
+    padding:6px 8px;
+    border-radius:8px;
+    background:rgba(124,92,255,0.08);
+    color:#2b2640;
+    user-select:none;
+  }
+  .calm-card{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    background:rgba(255,255,255,0.95);
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 10px 30px rgba(16,24,40,0.08);
+    text-align:center;
+    display:none;
+  }
+  .act-btn{
+    margin-top:12px;
+    padding:8px 12px;
+    border-radius:10px;
+    background:linear-gradient(90deg,#e4e2e3,#cbe7ff);
+    border:none;
+    cursor:pointer;
+  }
+  .small{font-size:13px;color:var(--muted)}
+  .meta{
+    padding:14px;
+    border-top:1px solid #eee;
+    background:#fafafa;
+  }
+  .history{
+    max-height:120px;
+    overflow:auto;
+    font-size:13px;
+    color:var(--muted);
+    margin-top:6px;
+  }
+  .history div{
+    padding:4px 0;
+    border-bottom:1px solid #f1f1f1;
+  }
+  .clear-btn{
+    margin-top:8px;
+    background:#e9e9e9;
+    font-size:13px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 🏠 Dashboard Button outside -->
+  <button class="dash-btn" onclick="window.location.href='index.html'">🏠 Dashboard</button>
+
+  <div class="wrap">
+    <div class="top">
+      <textarea id="thoughts" placeholder="Type everything that's on your mind... no filter, no judgement."></textarea>
+      <div class="controls">
+        <button id="createBtn">Start Flow</button>
+        <button id="clearStage" style="background:#aaa">Reset</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="calm-card" id="calmCard">
+        <div id="calmText" style="font-size:18px;font-weight:600">...</div>
+        <div class="small" style="margin-top:8px">When you're ready — release the weight.</div>
+        <button class="act-btn" id="cloudBtn">☁️ Release</button>
+      </div>
+    </div>
+
+    <div class="meta">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="small">Session history</div>
+        <div class="small" id="savedCount">Saved: 0</div>
+      </div>
+      <div class="history" id="history"></div>
+      <button class="clear-btn" id="clearHistory">🧹 Clear History</button>
+    </div>
+  </div>
+
+<script>
+const createBtn = document.getElementById('createBtn');
+const stage = document.getElementById('stage');
+const thoughts = document.getElementById('thoughts');
+const calmCard = document.getElementById('calmCard');
+const calmText = document.getElementById('calmText');
+const cloudBtn = document.getElementById('cloudBtn');
+const clearStage = document.getElementById('clearStage');
+const historyEl = document.getElementById('history');
+const savedCount = document.getElementById('savedCount');
+const clearHistory = document.getElementById('clearHistory');
+
+let tokens = [];
+let animating = false;
+
+// 🌙 moods with calm quotes
+const moods = {
+  anxious: {
+    keywords: ["anxious","worry","panic","scared","overthink","nervous"],
+    color: "linear-gradient(180deg,#c7d2fe,#e0e7ff)",
+    messages: [
+      "Breathe in — everything is okay right now.",
+      "You are safe in this moment.",
+      "Let your thoughts float, they don’t need control.",
+      "The future can wait. Rest in now.",
+      "Your heart beats gently for a reason.",
+      "Nothing’s wrong with needing peace.",
+      "Calm isn’t the absence of thought — it’s space for breath.",
+      "You can pause — you’re allowed to.",
+      "Release the rush, the world can wait.",
+      "You’ve done enough for now."
+    ]
+  },
+  sad: {
+    keywords: ["sad","hurt","lonely","cry","down","empty"],
+    color: "linear-gradient(180deg,#fce7f3,#fdf2f8)",
+    messages: [
+      "You are still loved, even when you don’t feel it.",
+      "Tears are truths leaving your body.",
+      "You can rest — you’re safe here.",
+      "The heaviness is not permanent.",
+      "Even clouds make room for sunlight.",
+      "This ache is not forever.",
+      "Your softness is your strength.",
+      "Healing isn’t linear, and that’s okay.",
+      "Let the pain breathe, it will loosen.",
+      "You are not behind. You’re human."
+    ]
+  },
+  angry: {
+    keywords: ["angry","mad","hate","frustrated","irritated","rage"],
+    color: "linear-gradient(180deg,#fee2e2,#fecaca)",
+    messages: [
+      "Your fire doesn’t need to burn you.",
+      "Pause — breathe — unclench your hands.",
+      "You are stronger than your reaction.",
+      "Let it pass like a storm cloud.",
+      "Peace feels better than being right.",
+      "You don’t need to carry this heat.",
+      "Calm is your quiet power.",
+      "It’s okay to let go without losing strength.",
+      "Not everything needs a fight.",
+      "Softness is not weakness."
+    ]
+  },
+  confused: {
+    keywords: ["confused","lost","unsure","don’t know","uncertain"],
+    color: "linear-gradient(180deg,#e0f2fe,#f0f9ff)",
+    messages: [
+      "It’s okay to not know yet.",
+      "You don’t have to figure it all out now.",
+      "The fog clears with patience.",
+      "You can rest in not knowing.",
+      "Every pause is direction forming.",
+      "Stillness invites clarity.",
+      "Let your heart answer slowly.",
+      "Confusion is curiosity breathing.",
+      "Even wandering leads somewhere.",
+      "You are still on your path."
+    ]
+  },
+  default: {
+    color: "linear-gradient(180deg,#fff,#f1f7ff)",
+    messages: [
+      "Maybe it’s not as huge as it feels right now.",
+      "You are allowed to slow down and breathe.",
+      "Not every thought needs action.",
+      "You’re doing more than you know.",
+      "Give yourself a soft moment — you’re not alone.",
+      "It’s okay to pause here.",
+      "Let this silence hold you.",
+      "One small calm act can change everything.",
+      "The mind quiets when it’s listened to.",
+      "You are enough, right here."
+    ]
+  }
+};
+
+function detectMood(text){
+  text = text.toLowerCase();
+  for (const [mood, data] of Object.entries(moods)){
+    if (mood === "default") continue;
+    if (data.keywords.some(k=> text.includes(k))) return mood;
+  }
+  return "default";
+}
+
+function randomFrom(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function clearTokens(){
+  tokens.forEach(t=> t.el.remove());
+  tokens = [];
+  calmCard.style.display = 'none';
+  stage.style.background = moods.default.color;
+}
+
+clearStage.addEventListener('click', clearTokens);
+
+createBtn.addEventListener('click', startFlow);
+function startFlow(){
+  clearTokens();
+  const text = thoughts.value.trim();
+  if(!text) return alert('Type something first 🌱');
+  const mood = detectMood(text);
+  stage.style.background = moods[mood].color;
+  const words = text.split(/\s+/).filter(Boolean);
+  spawnTokens(words);
+  calmText.innerText = randomFrom(moods[mood].messages);
+  saveEntry({text, mood, quote: calmText.innerText, ts: Date.now()});
+  setTimeout(showCalmCard, 4200);
+}
+
+function spawnTokens(words){
+  const stageRect = stage.getBoundingClientRect();
+  words.forEach(w=>{
+    const el = document.createElement('div');
+    el.className = 'word';
+    el.innerText = w;
+    const left = Math.random()*(stageRect.width - 120);
+    const top = stageRect.height*0.6 + Math.random()*(stageRect.height*0.35);
+    el.style.left = left + 'px';
+    el.style.top = top + 'px';
+    stage.appendChild(el);
+    const vy = -0.2 - Math.random()*0.4;
+    const sway = (Math.random()*2-1) * 0.4;
+    tokens.push({el, x:left, y:top, vx:sway, vy, life: 1 + Math.random()*3, rot:(Math.random()*30-15)});
+  });
+  animateTokens();
+}
+
+function animateTokens(){
+  if(animating) return;
+  animating = true;
+  function step(){
+    tokens.forEach(t=>{
+      t.x += t.vx*1.6;
+      t.y += t.vy*1.6;
+      t.vx += (Math.random()*0.2-0.1)*0.08;
+      t.life -= 0.01;
+      t.el.style.left = t.x + 'px';
+      t.el.style.top = t.y + 'px';
+      t.el.style.transform = `rotate(${t.rot*Math.sin(t.life*2)}deg)`;
+      t.el.style.opacity = Math.max(0, Math.min(1, t.life / 1.6));
+    });
+    tokens = tokens.filter(t=> t.life>0 && (parseFloat(t.el.style.top) > -120));
+    if(tokens.length>0) requestAnimationFrame(step);
+    else animating = false;
+  }
+  requestAnimationFrame(step);
+}
+
+function showCalmCard(){
+  calmCard.style.display = 'block';
+  calmCard.style.opacity = 0;
+  calmCard.style.transform = 'translate(-50%,-44%) scale(.95)';
+  setTimeout(()=>{ 
+    calmCard.style.transition = 'opacity .45s ease, transform .45s ease'; 
+    calmCard.style.opacity = 1; 
+    calmCard.style.transform = 'translate(-50%,-50%) scale(1)'; 
+  },30);
+}
+
+cloudBtn.addEventListener('click', ()=>{
+  calmCard.style.display = 'none';
+  tokens.forEach(t=>{
+    t.vy = -1 - Math.random()*1.2;
+    t.vx += (Math.random()*2-1)*0.8;
+    t.life = 0.6 + Math.random()*0.6;
+  });
+  const p = document.createElement('div');
+  p.style.position='absolute';
+  p.style.left='50%';
+  p.style.top='48%';
+  p.style.transform='translateX(-50%)';
+  p.style.width='4000px';
+  p.style.height='130px';
+  p.style.borderRadius='80px';
+  p.style.background='radial-gradient(circle at 30% 30%, rgba(255,214,240,0.95), rgba(203,231,255,0.95))';
+  p.style.opacity='0.0';
+  p.style.transition='opacity 0.8s ease, transform 1.8s ease';
+  stage.appendChild(p);
+  requestAnimationFrame(()=>{ p.style.opacity='1'; p.style.transform='translateY(-180px) scale(1.1)'; });
+  setTimeout(()=>{ p.style.opacity='0'; p.style.transform='translateY(-260px) scale(.9)'; },1100);
+  setTimeout(()=> { if(p.parentElement) p.remove(); },2000);
+});
+
+let historyList = JSON.parse(localStorage.getItem('calmspace_history')||'[]');
+renderHistory();
+
+function saveEntry(entry){
+  historyList.unshift(entry);
+  localStorage.setItem('calmspace_history', JSON.stringify(historyList.slice(0,20)));
+  renderHistory();
+}
+
+function renderHistory(){
+  historyEl.innerHTML = historyList.map(e=>`<div>${new Date(e.ts).toLocaleString()} — <i>${e.quote}</i></div>`).join('');
+  savedCount.innerText = "Saved: "+historyList.length;
+}
+
+clearHistory.addEventListener('click', ()=>{
+  if(confirm("Clear all your calm history?")){
+    localStorage.removeItem('calmspace_history');
+    historyList=[];
+    renderHistory();
+  }
+});
+
+thoughts.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && (e.metaKey||e.ctrlKey)) createBtn.click();
+});
+</script>
+</body>
+</html>

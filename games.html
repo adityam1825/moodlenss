@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodMate Fun Zone 🎮</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #ffb6c1, #87cefa);
+    color: #333;
+    text-align: center;
+    overflow: hidden;
+  }
+  h1 {
+    margin-top: 60px;
+    font-size: 28px;
+    color: #222;
+  }
+  .menu, .game {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 90vh;
+  }
+  .active {
+    display: flex;
+    animation: fadeIn 0.6s;
+  }
+  @keyframes fadeIn {
+    from {opacity: 0; transform: scale(0.9);}
+    to {opacity: 1; transform: scale(1);}
+  }
+  .game-btn {
+    background: rgba(255,255,255,0.8);
+    border: none;
+    border-radius: 20px;
+    padding: 20px 40px;
+    margin: 15px;
+    font-size: 22px;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .game-btn:hover {
+    background: rgba(255,255,255,1);
+    transform: scale(1.05);
+  }
+  canvas {
+    background: rgba(255,255,255,0.8);
+    border-radius: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  }
+  .score {
+    font-size: 20px;
+    margin: 10px;
+  }
+  .timer {
+    font-size: 18px;
+    color: #e11d48;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .back-btn {
+    background: #ff69b4;
+    border: none;
+    color: white;
+    font-size: 18px;
+    padding: 8px 20px;
+    border-radius: 10px;
+    margin-top: 15px;
+    cursor: pointer;
+  }
+  footer {
+    position: absolute;
+    bottom: 10px;
+    width: 100%;
+    text-align: center;
+    color: #333;
+    font-weight: 500;
+  }
+
+  .dashboard-btn {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    background: #ff69b4;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    z-index: 1000;
+  }
+  .dashboard-btn:hover {
+    background: #ff85c1;
+  }
+
+  /* Memory cards */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 80px);
+    gap: 10px;
+    justify-content: center;
+  }
+  .memory-card {
+    background: white;
+    border-radius: 10px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+  }
+  .memory-card.flipped {
+    background: #ffb6ff;
+    transform: rotateY(180deg);
+  }
+</style>
+</head>
+<body>
+
+<button class="dashboard-btn" onclick="window.location.href='index.html'">⬅ Back to Dashboard</button>
+<h1>💖 We don’t let you be sad — enjoy these games 💖</h1>
+
+<!-- Menu -->
+<div id="menu" class="menu active">
+  <button class="game-btn" onclick="showGame('bubble')">🎈 Bubble Pop</button>
+  <button class="game-btn" onclick="showGame('memory')">🧠 Memory Match</button>
+  <button class="game-btn" onclick="showGame('fruit')">🍉 Fruit Slice</button>
+  <button class="game-btn" onclick="showGame('space')">🚀 Space Escape</button>
+  <button class="game-btn" onclick="showGame('runner')">🏃 Run Game</button>
+</div>
+
+<!-- Bubble -->
+<div id="bubble" class="game">
+  <h2>🎈 Bubble Pop</h2>
+  <div class="score">Score: <span id="bubbleScore">0</span></div>
+  <canvas id="bubbleCanvas" width="400" height="400"></canvas>
+  <button class="back-btn" onclick="backToMenu()">⬅ Back</button>
+</div>
+
+<!-- Memory -->
+<div id="memory" class="game">
+  <h2>🧠 Memory Match</h2>
+  <div class="timer">⏳ Time Left: <span id="memoryTimer">60</span>s</div>
+  <div class="score">Score: <span id="memoryScore">0</span></div>
+  <div id="memoryGrid" class="memory-grid"></div>
+  <button class="back-btn" onclick="backToMenu()">⬅ Back</button>
+</div>
+
+<!-- Fruit -->
+<div id="fruit" class="game">
+  <h2>🍉 Fruit Slice</h2>
+  <div class="score">Score: <span id="fruitScore">0</span></div>
+  <canvas id="fruitCanvas" width="400" height="400"></canvas>
+  <button class="back-btn" onclick="backToMenu()">⬅ Back</button>
+</div>
+
+<!-- Space -->
+<div id="space" class="game">
+  <h2>🚀 Space Escape</h2>
+  <div class="score">Score: <span id="spaceScore">0</span></div>
+  <canvas id="spaceCanvas" width="400" height="400"></canvas>
+  <button class="back-btn" onclick="backToMenu()">⬅ Back</button>
+</div>
+
+<!-- Runner -->
+<div id="runner" class="game">
+  <h2>🏃 Run Game</h2>
+  <div class="score">Score: <span id="runnerScore">0</span></div>
+  <canvas id="runnerCanvas" width="400" height="400"></canvas>
+  <button class="back-btn" onclick="backToMenu()">⬅ Back</button>
+</div>
+
+
+<script>
+function showGame(id) {
+  document.querySelectorAll('.menu, .game').forEach(div => div.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'memory') startMemory();
+}
+function backToMenu() {
+  document.querySelectorAll('.menu, .game').forEach(div => div.classList.remove('active'));
+  document.getElementById('menu').classList.add('active');
+  clearInterval(memoryTimerInterval);
+}
+
+/* Bubble Pop */
+const bC=document.getElementById("bubbleCanvas"),bctx=bC.getContext("2d");
+let bubbles=[],bubbleScore=0;
+function createBubble(){bubbles.push({x:Math.random()*380,y:400,r:20,s:2+Math.random()*3});}
+function drawB(){bctx.clearRect(0,0,400,400);bubbles.forEach(b=>{bctx.beginPath();bctx.arc(b.x,b.y,b.r,0,2*Math.PI);bctx.fillStyle="skyblue";bctx.fill();});}
+function updB(){bubbles.forEach(b=>b.y-=b.s);bubbles=bubbles.filter(b=>b.y>-20);}
+bC.addEventListener("click",e=>{let r=bC.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+for(let i=0;i<bubbles.length;i++){let b=bubbles[i];if(Math.hypot(b.x-x,b.y-y)<b.r){bubbles.splice(i,1);bubbleScore++;document.getElementById("bubbleScore").innerText=bubbleScore;break;}}});
+setInterval(()=>createBubble(),800);
+function loopB(){updB();drawB();requestAnimationFrame(loopB);} loopB();
+
+/* Memory Game (fixed) */
+const emojis=['💜','😍','','🌞','⭐','🍓','🌙','🐣'];
+const grid=document.getElementById("memoryGrid");
+let flipped=[],matched=[],memScore=0,timer=60,memoryTimerInterval;
+
+function startMemory(){
+  grid.innerHTML='';
+  flipped=[];matched=[];memScore=0;
+  document.getElementById("memoryScore").innerText=memScore;
+  timer=60;document.getElementById("memoryTimer").innerText=timer;
+  clearInterval(memoryTimerInterval);
+  memoryTimerInterval=setInterval(()=>{
+    timer--;document.getElementById("memoryTimer").innerText=timer;
+    if(timer<=0){clearInterval(memoryTimerInterval);alert("⏰ Time’s up! Score: "+memScore);backToMenu();}
+  },1000);
+  
+  let cards=[...emojis,...emojis].sort(()=>Math.random()-0.5);
+  cards.forEach(emoji=>{
+    const card=document.createElement("div");
+    card.classList.add("memory-card");
+    card.innerHTML="❓";
+    card.addEventListener("click",()=>flipCard(card,emoji));
+    grid.appendChild(card);
+  });
+}
+
+function flipCard(card,emoji){
+  if(flipped.length<2 && !flipped.includes(card) && !card.classList.contains("flipped")){
+    card.classList.add("flipped");
+    card.innerHTML=emoji;
+    flipped.push(card);
+    if(flipped.length===2){checkMatch();}
+  }
+}
+function checkMatch(){
+  const [c1,c2]=flipped;
+  if(c1.innerHTML===c2.innerHTML){
+    matched.push(c1,c2);
+    memScore+=10;
+    document.getElementById("memoryScore").innerText=memScore;
+    flipped=[];
+    if(matched.length===emojis.length*2){
+      clearInterval(memoryTimerInterval);
+      alert("🎉 You matched all cards! Score: "+memScore);
+      backToMenu();
+    }
+  }else{
+    setTimeout(()=>{c1.classList.remove("flipped");c2.classList.remove("flipped");c1.innerHTML="❓";c2.innerHTML="❓";flipped=[];},700);
+  }
+}
+
+/* Fruit Slice */
+const fC=document.getElementById("fruitCanvas"),fctx=fC.getContext("2d");
+let fruits=[],fruitScore=0;
+function createFruit(){fruits.push({x:Math.random()*380,y:400,r:20,s:2+Math.random()*3});}
+function drawF(){fctx.clearRect(0,0,400,400);fruits.forEach(f=>{fctx.beginPath();fctx.arc(f.x,f.y,f.r,0,2*Math.PI);fctx.fillStyle="red";fctx.fill();});}
+function updF(){fruits.forEach(f=>f.y-=f.s);fruits=fruits.filter(f=>f.y>-20);}
+fC.addEventListener("mousemove",e=>{let r=fC.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+for(let i=0;i<fruits.length;i++){let f=fruits[i];if(Math.hypot(f.x-x,f.y-y)<f.r){fruits.splice(i,1);fruitScore++;document.getElementById("fruitScore").innerText=fruitScore;break;}}});
+setInterval(()=>createFruit(),1000);
+function loopF(){updF();drawF();requestAnimationFrame(loopF);} loopF();
+
+/* Space Escape */
+const sC=document.getElementById("spaceCanvas"),sctx=sC.getContext("2d");
+let ship={x:180,y:350},ast=[],spaceScore=0;
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"&&ship.x>0)ship.x-=20;if(e.key==="ArrowRight"&&ship.x<360)ship.x+=20;});
+function makeAst(){ast.push({x:Math.random()*380,y:-20,r:15,s:3});}
+function drawS(){sctx.clearRect(0,0,400,400);sctx.fillStyle="gray";ast.forEach(a=>{sctx.beginPath();sctx.arc(a.x,a.y,a.r,0,2*Math.PI);sctx.fill();});sctx.fillStyle="blue";sctx.fillRect(ship.x,ship.y,40,40);}
+function updS(){ast.forEach(a=>a.y+=a.s);ast=ast.filter(a=>a.y<400);ast.forEach(a=>{if(a.y+15>ship.y&&Math.abs(a.x-ship.x)<30){spaceScore=0;}else if(a.y>380){spaceScore++;}});document.getElementById("spaceScore").innerText=spaceScore;}
+setInterval(()=>makeAst(),1000);
+function loopS(){updS();drawS();requestAnimationFrame(loopS);} loopS();
+
+/* Runner Game */
+const rC=document.getElementById("runnerCanvas"),rctx=rC.getContext("2d");
+let runner={x:180,y:350,w:30,h:30},obstacles=[],runScore=0;
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"&&runner.x>0)runner.x-=30;if(e.key==="ArrowRight"&&runner.x<370)runner.x+=30;});
+function createObs(){obstacles.push({x:Math.random()*360,y:-20,w:40,h:20,s:3});}
+function drawR(){rctx.clearRect(0,0,400,400);rctx.fillStyle="green";rctx.fillRect(runner.x,runner.y,runner.w,runner.h);rctx.fillStyle="brown";obstacles.forEach(o=>{rctx.fillRect(o.x,o.y,o.w,o.h);});}
+function updR(){obstacles.forEach(o=>o.y+=o.s);obstacles=obstacles.filter(o=>o.y<400);
+obstacles.forEach(o=>{if(o.y+o.h>runner.y && o.x<runner.x+runner.w && o.x+o.w>runner.x){runScore=0;}else if(o.y>380){runScore++;}});document.getElementById("runnerScore").innerText=runScore;}
+setInterval(()=>createObs(),1000);
+function loopR(){updR();drawR();requestAnimationFrame(loopR);} loopR();
+</script>
+</body>
+</html>

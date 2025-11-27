@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoodLens | Full Tracker</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#89f7fe,#66a6ff);
+      color:white;min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;
+      padding:2rem;transition:background 0.4s ease;
+    }
+    h1{font-size:2.3rem;margin-bottom:1rem;}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);
+      gap:0.5rem;max-width:700px;width:100%;text-align:center;}
+    .day{padding:1rem;border-radius:10px;
+      background:rgba(255,255,255,0.15);
+      backdrop-filter:blur(10px);cursor:pointer;transition:0.3s;}
+    .day:hover{background:rgba(255,255,255,0.35);transform:scale(1.05);}
+    .has-entry{background:rgba(255,255,255,0.6);color:#333;font-weight:600;}
+    .entry-viewer{margin-top:2rem;background:rgba(255,255,255,0.1);
+      backdrop-filter:blur(15px);border-radius:15px;padding:1.5rem;
+      max-width:700px;width:100%;display:none;}
+    .entry-viewer img,video{width:100%;border-radius:12px;margin-top:1rem;}
+    .top-links{position:fixed;top:1rem;left:1rem;display:flex;gap:1rem;}
+    .top-links a{color:white;text-decoration:none;background:linear-gradient(90deg,#ff9ecb,#ff7eb3);
+      padding:0.6rem 1.2rem;border-radius:12px;font-weight:500;}
+    button{
+      background:linear-gradient(90deg,#f6d365,#fda085);
+      border:none;padding:0.6rem 1.2rem;border-radius:10px;
+      color:#222;font-weight:600;cursor:pointer;transition:0.3s;}
+    button:hover{transform:scale(1.05);}
+    .month-nav{display:flex;justify-content:space-between;
+      align-items:center;width:100%;max-width:700px;margin-bottom:1rem;}
+    .month-nav h2{font-size:1.5rem;}
+  </style>
+</head>
+<body>
+  <div class="top-links">
+    <a href="index.html">🏠 Dashboard</a>
+    <a href="diary.html">📝 New Entry</a>
+  </div>
+
+  <h1>📅 Mood Tracker</h1>
+
+  <div class="month-nav">
+    <button id="prevMonth">◀ Prev</button>
+    <h2 id="monthLabel"></h2>
+    <button id="nextMonth">Next ▶</button>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="entry-viewer" id="entryViewer">
+    <h2 id="viewDate"></h2>
+    <h3 id="viewTitle"></h3>
+    <p id="viewMood"></p>
+    <p id="viewText"></p>
+    <div id="mediaContainer"></div>
+    <button id="editBtn">✏️ Edit Entry</button>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const calendarDiv=document.getElementById("calendar");
+    const entryViewer=document.getElementById("entryViewer");
+    const viewDate=document.getElementById("viewDate");
+    const viewTitle=document.getElementById("viewTitle");
+    const viewMood=document.getElementById("viewMood");
+    const viewText=document.getElementById("viewText");
+    const mediaContainer=document.getElementById("mediaContainer");
+    const editBtn=document.getElementById("editBtn");
+    const monthLabel=document.getElementById("monthLabel");
+    const prevMonth=document.getElementById("prevMonth");
+    const nextMonth=document.getElementById("nextMonth");
+
+    let currentUser=null, entries={}, currentYear, currentMonth;
+
+    onAuthStateChanged(auth,async(user)=>{
+      if(!user) window.location.href="login.html";
+      else{
+        currentUser=user;
+        const now=new Date();
+        currentYear=now.getFullYear();
+        currentMonth=now.getMonth();
+        await loadEntries();
+        drawCalendar();
+      }
+    });
+
+    async function loadEntries(){
+      entries={};
+      const q=query(collection(db,"journalEntries"),where("uid","==",currentUser.uid));
+      const snapshot=await getDocs(q);
+      snapshot.forEach(doc=>{
+        const data=doc.data();
+        const d=data.timestamp?.toDate?.().toISOString().split("T")[0];
+        entries[d]={id:doc.id,...data};
+      });
+    }
+
+    function drawCalendar(){
+      const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+      monthLabel.textContent=`${monthNames[currentMonth]} ${currentYear}`;
+
+      const firstDay=new Date(currentYear,currentMonth,1).getDay();
+      const daysInMonth=new Date(currentYear,currentMonth+1,0).getDate();
+      calendarDiv.innerHTML="";
+
+      for(let i=0;i<firstDay;i++){
+        const empty=document.createElement("div");
+        calendarDiv.appendChild(empty);
+      }
+
+      for(let d=1;d<=daysInMonth;d++){
+        const dateStr=`${currentYear}-${String(currentMonth+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        const div=document.createElement("div");
+        div.className="day";
+        div.textContent=d;
+
+        if(entries[dateStr]) div.classList.add("has-entry");
+
+        div.addEventListener("click",()=>showEntry(dateStr));
+        calendarDiv.appendChild(div);
+      }
+    }
+
+    prevMonth.addEventListener("click",()=>{
+      currentMonth--;
+      if(currentMonth<0){currentMonth=11;currentYear--;}
+      drawCalendar();
+    });
+
+    nextMonth.addEventListener("click",()=>{
+      currentMonth++;
+      if(currentMonth>11){currentMonth=0;currentYear++;}
+      drawCalendar();
+    });
+
+    function showEntry(date){
+      const entry=entries[date];
+      entryViewer.style.display="block";
+      if(!entry){
+        viewDate.textContent=`No entry for ${date}`;
+        viewTitle.textContent="";
+        viewMood.textContent="";
+        viewText.textContent="";
+        mediaContainer.innerHTML="";
+        editBtn.style.display="none";
+        return;
+      }
+
+      viewDate.textContent=`📅 ${date}`;
+      viewTitle.textContent=`💭 ${entry.title}`;
+      viewMood.textContent=`Mood: ${entry.mood}`;
+      viewText.textContent=entry.text;
+      mediaContainer.innerHTML="";
+
+      if(entry.mediaURL){
+        if(entry.type?.startsWith("image"))
+          mediaContainer.innerHTML=`<img src="${entry.mediaURL}" alt="entry media">`;
+        else
+          mediaContainer.innerHTML=`<video src="${entry.mediaURL}" controls></video>`;
+      }
+
+      editBtn.style.display="inline-block";
+      editBtn.onclick=()=>{
+        localStorage.setItem("selectedDate",date);
+        window.location.href="diary.html";
+      };
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logout | MoodLens</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(120deg, #d25ad2, #6ec6e0);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      min-height: 100vh;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    p {
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+
+    .btn {
+      background: linear-gradient(90deg, #ff9ecb, #ff7eb3);
+      color: #4a004a;
+      text-decoration: none;
+      padding: 0.9rem 1.8rem;
+      border-radius: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+      background: linear-gradient(90deg, #ffd1f0, #ffb4d4);
+      transform: scale(1.05);
+    }
+
+  </style>
+</head>
+<body>
+  <h2>👋 You’ve been logged out</h2>
+  <p>Come back soon — your moods are waiting for you 💫</p>
+  <a href="login.html" class="btn">Login Again</a>
+  <script type="module" src="firebase.js"></script>
+</body>
+</html>
